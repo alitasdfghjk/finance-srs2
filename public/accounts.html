@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шоттар - Жеке қаржы жүйесі</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-area {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: #1e3a8a;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary p {
+            color: #bfdbfe;
+            margin-bottom: 10px;
+        }
+
+        .summary h2 {
+            font-size: 32px;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .account-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px #00000008;
+            border: 1px solid #f1f5f9;
+        }
+
+        .account-card h3 {
+            font-size: 22px;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .account-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .balance {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 25px;
+        }
+
+        .account-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-add, .btn-logout {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 10px 25px #00000008;
+        }
+
+        .form-section h2 {
+            color: #1e3a8a;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            color: #64748b;
+            border-radius: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media(max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="/" class="logo-area">Жеке қаржы</a>
+
+    <div class="nav-links">
+        <a href="/">Басты бет</a>
+        <a href="/accounts" class="active">Шоттар</a>
+        <a href="/transactions">Транзакциялар</a>
+        <a href="/categories">Санаттар</a>
+        <a href="/budgets">Бюджеттер</a>
+        <a href="/api-docs">Swagger API</a>
+    </div>
+
+    <button class="btn-logout" onclick="logout()">
+        Шығу
+    </button>
+</nav>
+
+<div class="container">
+
+    <h1>Банк шоттары мен әмияндар</h1>
+
+    <p class="subtitle" id="userInfo">
+        Пайдаланушы анықталуда...
+    </p>
+
+    <div id="message" class="message hidden"></div>
+
+    <div class="summary">
+        <p>Жалпы баланс (KZT)</p>
+        <h2 id="totalBalance">0 ₸</h2>
+        <p id="accountCount" style="margin-top:12px">
+            Шоттар саны: 0
+        </p>
+    </div>
+
+    <div class="accounts-grid" id="accountsGrid">
+        <div class="empty">Шоттар жүктелуде...</div>
+    </div>
+
+    <div class="form-section">
+
+        <h2 id="formTitle">Жаңа шот қосу</h2>
+
+        <form id="accountForm">
+
+            <div class="form-row">
+
+                <div>
+                    <label>Шот атауы</label>
+                    <input
+                        type="text"
+                        id="accName"
+                        placeholder="Мысалы: Kaspi Gold"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Шот түрі</label>
+                    <select id="accType">
+                        <option value="card">Банк картасы</option>
+                        <option value="cash">Қолма-қол ақша</option>
+                        <option value="deposit">Депозит</option>
+                        <option value="bank">Банк шоты</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Баланс</label>
+                    <input
+                        type="number"
+                        id="accBalance"
+                        value="0"
+                        step="0.01"
+                        min="0"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Валюта</label>
+                    <select id="accCurrency">
+                        <option value="KZT">KZT (Теңге)</option>
+                        <option value="USD">USD (Доллар)</option>
+                        <option value="EUR">EUR (Еуро)</option>
+                        <option value="RUB">RUB (Рубль)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-buttons">
+
+                <button type="submit" class="btn-add" id="saveBtn">
+                    Шот қосу
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-cancel hidden"
+                    id="cancelBtn"
+                    onclick="resetForm()"
+                >
+                    Болдырмау
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+const token = sessionStorage.getItem('token');
+
+let currentUser = null;
+let accounts = [];
+let editingId = null;
+
+if (!token) {
+    window.location.replace('/login');
+}
+
+function logout() {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    window.location.replace('/login');
+}
+
+function showMessage(text, type = 'success') {
+
+    const message = document.getElementById('message');
+
+    message.textContent = text;
+    message.className = 'message ' + type;
+}
+
+async function api(url, method = 'GET', body = null) {
+
+    const options = {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        }
+    };
+
+    if (body !== null) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        logout();
+        throw new Error('Авторизация қажет');
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Сервер қатесі');
+    }
+
+    return data;
+}
+
+function formatMoney(value, currency) {
+
+    return Number(value || 0).toLocaleString('kk-KZ', {
+        maximumFractionDigits: 2
+    }) + ' ' + (currency === 'KZT' ? '₸' : currency);
+}
+
+function typeName(type) {
+
+    const types = {
+        card: 'Банк картасы',
+        cash: 'Қолма-қол ақша',
+        deposit: 'Депозит',
+        bank: 'Банк шоты'
+    };
+
+    return types[type] || type || 'Шот';
+}
+
+async function loadAccounts() {
+
+    try {
+
+        const data = await api('/api/accounts');
+
+        // Басты бетпен бірдей болу үшін
+        // пайдаланушының өз шоттарын көрсетеміз.
+
+        accounts = data.filter(
+            account => Number(account.user_id) === Number(currentUser.id)
+        );
+
+        renderAccounts();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    }
+}
+
+function renderAccounts() {
+
+    const grid = document.getElementById('accountsGrid');
+
+    grid.replaceChildren();
+
+    let total = 0;
+
+    accounts.forEach(account => {
+
+        if (account.currency === 'KZT') {
+            total += Number(account.balance || 0);
+        }
+
+        const card = document.createElement('div');
+        card.className = 'account-card';
+
+        const title = document.createElement('h3');
+        title.textContent = account.name;
+
+        const type = document.createElement('p');
+        type.textContent = typeName(account.type);
+
+        const balance = document.createElement('div');
+        balance.className = 'balance';
+        balance.textContent = formatMoney(
+            account.balance,
+            account.currency
+        );
+
+        const footer = document.createElement('div');
+        footer.className = 'account-footer';
+
+        const currency = document.createElement('span');
+        currency.textContent = 'Валюта: ' + account.currency;
+
+        const id = document.createElement('span');
+        id.textContent = 'ID: ' + account.id;
+
+        footer.append(currency, id);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const edit = document.createElement('button');
+        edit.className = 'btn-edit';
+        edit.textContent = 'Өзгерту';
+        edit.onclick = () => editAccount(account.id);
+
+        const remove = document.createElement('button');
+        remove.className = 'btn-delete';
+        remove.textContent = 'Жою';
+        remove.onclick = () => deleteAccount(account.id);
+
+        actions.append(edit, remove);
+
+        card.append(title, type, balance, footer, actions);
+
+        grid.appendChild(card);
+
+    });
+
+    if (accounts.length === 0) {
+
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+
+        empty.textContent =
+            'Әзірге шоттар жоқ. Төмендегі форма арқылы жаңа шот қосыңыз.';
+
+        grid.appendChild(empty);
+    }
+
+    document.getElementById('totalBalance').textContent =
+        formatMoney(total, 'KZT');
+
+    document.getElementById('accountCount').textContent =
+        'Шоттар саны: ' + accounts.length;
+}
+
+document.getElementById('accountForm').onsubmit = async function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById('accName').value.trim();
+    const type = document.getElementById('accType').value;
+    const balance = Number(document.getElementById('accBalance').value);
+    const currency = document.getElementById('accCurrency').value;
+
+    if (!name) {
+        showMessage('Шот атауын енгізіңіз!', 'error');
+        return;
+    }
+
+    if (!Number.isFinite(balance) || balance < 0) {
+        showMessage('Балансты дұрыс енгізіңіз!', 'error');
+        return;
+    }
+
+    const body = {
+        name: name,
+        type: type,
+        balance: balance,
+        currency: currency
+    };
+
+    const saveBtn = document.getElementById('saveBtn');
+
+    saveBtn.disabled = true;
+
+    try {
+
+        if (editingId !== null) {
+
+            await api(
+                '/api/accounts/' + editingId,
+                'PUT',
+                body
+            );
+
+            showMessage('Шот сәтті өзгертілді!');
+
+        } else {
+
+            await api('/api/accounts', 'POST', body);
+
+            showMessage('Жаңа шот дерекқорға сақталды!');
+
+        }
+
+        resetForm();
+
+        await loadAccounts();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    } finally {
+
+        saveBtn.disabled = false;
+
+    }
+
+};
+
+function editAccount(id) {
+
+    const account = accounts.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!account) return;
+
+    editingId = id;
+
+    document.getElementById('accName').value =
+        account.name;
+
+    document.getElementById('accType').value =
+        account.type;
+
+    document.getElementById('accBalance').value =
+        account.balance;
+
+    document.getElementById('accCurrency').value =
+        account.currency;
+
+    document.getElementById('formTitle').textContent =
+        'Шотты өзгерту';
+
+    document.getElementById('saveBtn').textContent =
+        'Өзгерісті сақтау';
+
+    document.getElementById('cancelBtn')
+        .classList.remove('hidden');
+
+    document.querySelector('.form-section')
+        .scrollIntoView({behavior: 'smooth'});
+
+}
+
+async function deleteAccount(id) {
+
+    if (!confirm('Осы шотты жойғыңыз келе ме?')) {
+        return;
+    }
+
+    try {
+
+        await api('/api/accounts/' + id, 'DELETE');
+
+        if (Number(editingId) === Number(id)) {
+            resetForm();
+        }
+
+        showMessage('Шот сәтті жойылды!');
+
+        await loadAccounts();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    }
+
+}
+
+function resetForm() {
+
+    editingId = null;
+
+    document.getElementById('accountForm').reset();
+
+    document.getElementById('formTitle').textContent =
+        'Жаңа шот қосу';
+
+    document.getElementById('saveBtn').textContent =
+        'Шот қосу';
+
+    document.getElementById('cancelBtn')
+        .classList.add('hidden');
+
+}
+
+async function init() {
+
+    try {
+
+        currentUser = await api('/api/me');
+
+        document.getElementById('userInfo').textContent =
+            'Пайдаланушы: ' + currentUser.username +
+            ' | Рөл: ' + currentUser.role.toUpperCase();
+
+        await loadAccounts();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    }
+
+}
+
+if (token) {
+    init();
+}
+
+</script>
+
+</body>
+</html>

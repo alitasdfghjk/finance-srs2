@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Транзакциялар - Жеке қаржы жүйесі</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #f8fafc; color: #0f172a; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px; background: white; border-bottom: 1px solid #e2e8f0; }
+        .logo-area { font-weight: 800; font-size: 1.25rem; color: #1e3a8a; text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 600; font-size: 0.95rem; }
+        .nav-links a.active, .nav-links a:hover { color: #1e3a8a; }
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        h1 { font-size: 2rem; font-weight: 800; color: #1e3a8a; margin-bottom: 25px; }
+
+        .table-box { background: white; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #f1f5f9; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #f8fafc; padding: 18px 25px; font-size: 0.85rem; text-transform: uppercase; color: #64748b; font-weight: 700; }
+        td { padding: 18px 25px; border-top: 1px solid #f1f5f9; }
+        .badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-block; }
+        .badge-income { background: #dcfce7; color: #166534; }
+        .badge-expense { background: #fee2e2; color: #991b1b; }
+        
+        .btn-action { padding: 6px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 5px; }
+        .btn-delete { background: #fee2e2; color: #991b1b; }
+
+        .form-section { background: white; padding: 30px; border-radius: 20px; border: 1px solid #f1f5f9; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .form-section h2 { font-size: 1.3rem; color: #1e3a8a; margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 150px; gap: 15px; }
+        input { padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 1rem; outline: none; }
+        .btn-add { background: #1e3a8a; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+  select {
+    padding: 12px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+}
+
+.btn-action {
+    margin-bottom: 5px;
+}
+
+.table-box {
+    overflow-x: auto;
+}
+
+@media (max-width: 800px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-add {
+        padding: 14px;
+    }
+}
+  </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo-area">Жеке қаржы</a>
+        <div class="nav-links">
+            <a href="/">Басты бет</a>
+            <a href="/accounts">Шоттар</a>
+            <a href="/transactions" class="active">Транзакциялар</a>
+            <a href="/categories">Санаттар</a>
+            <a href="/budgets">Бюджеттер</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>Транзакциялар тарихы мен басқару</h1>
+        
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Санат атауы</th>
+                        <th>Сомасы</th>
+                        <th>Түрі</th>
+                        <th>Сипаттамасы</th>
+                        <th>Күні</th>
+                        <th>Әрекет</th>
+                    </tr>
+                </thead>
+                <tbody id="transTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="form-section">
+            <h2>Жаңа транзакция қосу</h2>
+            <div class="form-grid">
+    <select id="transCat">
+        <option value="">Санатты таңдаңыз</option>
+    </select>
+
+    <input type="number" id="transSum"
+           placeholder="Сома (+ кіріс, - шығыс)"
+           step="0.01">
+
+    <input type="text" id="transDesc"
+           placeholder="Сипаттама">
+
+    <button class="btn-add" onclick="addTransaction()">
+        Қосу
+    </button>
+</div>
+
+<p id="status" style="margin-top:15px"></p>
+        </div>
+    </div>
+<script>
+const token = sessionStorage.getItem('token');
+
+if (!token) {
+    location.replace('/login');
+}
+
+const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + token
+};
+
+let categories = [];
+let editingId = null;
+
+async function api(url, method = 'GET', body) {
+    const options = { method, headers };
+
+    if (body !== undefined) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (response.status === 401) {
+        sessionStorage.removeItem('token');
+        location.replace('/login');
+        throw new Error('Қайта кіріңіз');
+    }
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Қате орын алды');
+    }
+
+    return data;
+}
+
+function showStatus(message, error = false) {
+    const status = document.getElementById('status');
+    status.textContent = message;
+    status.style.color = error ? '#991b1b' : '#166534';
+}
+
+// Санаттарды дерекқордан алу
+async function loadCategories() {
+    categories = await api('/api/categories');
+
+    const select = document.getElementById('transCat');
+    select.replaceChildren();
+
+    select.add(new Option('Санатты таңдаңыз', ''));
+
+    categories.forEach(cat => {
+        select.add(new Option(cat.name, cat.id));
+    });
+}
+
+// Транзакцияларды дерекқордан алу
+async function loadTransactions() {
+    const transactions = await api('/api/transactions');
+
+    const tbody = document.getElementById('transTableBody');
+    tbody.replaceChildren();
+
+    if (transactions.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 7;
+        cell.textContent = 'Транзакциялар әлі қосылмаған';
+        return;
+    }
+
+    transactions.forEach(t => {
+        const category = categories.find(
+            c => Number(c.id) === Number(t.category_id)
+        );
+
+        const isExpense = t.transaction_type === 'expense';
+        const row = tbody.insertRow();
+
+        const values = [
+            t.id,
+            category ? category.name : 'Белгісіз',
+            (isExpense ? '- ' : '+ ') +
+                Math.abs(Number(t.amount))
+                .toLocaleString('kk-KZ') + ' теңге'
+        ];
+
+        values.forEach(value => {
+            row.insertCell().textContent = value;
+        });
+
+        const badge = document.createElement('span');
+
+        badge.className = isExpense
+            ? 'badge badge-expense'
+            : 'badge badge-income';
+
+        badge.textContent = isExpense ? 'Шығыс' : 'Кіріс';
+
+        row.insertCell().appendChild(badge);
+
+        row.insertCell().textContent = t.description || '';
+
+        row.insertCell().textContent =
+            String(t.transaction_date || '').slice(0, 10);
+
+        const actions = row.insertCell();
+
+        const edit = document.createElement('button');
+        edit.className = 'btn-action';
+        edit.textContent = 'Өзгерту';
+        edit.onclick = () => editTransaction(t);
+
+        const del = document.createElement('button');
+        del.className = 'btn-action btn-delete';
+        del.textContent = 'Жою';
+        del.onclick = () => deleteTransaction(t.id);
+
+        actions.append(edit, del);
+    });
+}
+
+// Транзакция қосу немесе өзгерту
+async function addTransaction() {
+    const category_id = Number(
+        document.getElementById('transCat').value
+    );
+
+    const sum = Number(
+        document.getElementById('transSum').value
+    );
+
+    const description =
+        document.getElementById('transDesc').value;
+
+    if (!category_id || !Number.isFinite(sum) || sum === 0) {
+        showStatus('Санат пен соманы дұрыс енгізіңіз!', true);
+        return;
+    }
+
+    const body = {
+        category_id,
+        amount: Math.abs(sum),
+        transaction_type: sum < 0 ? 'expense' : 'income',
+        description
+    };
+
+    if (editingId === null) {
+        const now = new Date();
+        body.transaction_date =
+            now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0');
+    }
+
+    try {
+        if (editingId !== null) {
+            await api(
+                '/api/transactions/' + editingId,
+                'PUT',
+                body
+            );
+
+            showStatus('Транзакция өзгертілді!');
+        } else {
+            await api('/api/transactions', 'POST', body);
+
+            showStatus('Транзакция дерекқорға сақталды!');
+        }
+
+        editingId = null;
+
+        document.getElementById('transCat').value = '';
+        document.getElementById('transSum').value = '';
+        document.getElementById('transDesc').value = '';
+
+        document.querySelector('.btn-add').textContent = 'Қосу';
+
+        await loadTransactions();
+
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+// Өзгерту
+function editTransaction(t) {
+    editingId = t.id;
+
+    document.getElementById('transCat').value =
+        t.category_id;
+
+    document.getElementById('transSum').value =
+        t.transaction_type === 'expense'
+        ? -Math.abs(Number(t.amount))
+        : Math.abs(Number(t.amount));
+
+    document.getElementById('transDesc').value =
+        t.description || '';
+
+    document.querySelector('.btn-add').textContent =
+        'Сақтау';
+}
+
+// Жою
+async function deleteTransaction(id) {
+    if (!confirm('Транзакцияны жоясыз ба?')) {
+        return;
+    }
+
+    try {
+        await api('/api/transactions/' + id, 'DELETE');
+
+        if (editingId === id) {
+            editingId = null;
+            document.getElementById('transCat').value = '';
+            document.getElementById('transSum').value = '';
+            document.getElementById('transDesc').value = '';
+            document.querySelector('.btn-add').textContent = 'Қосу';
+        }
+
+        showStatus('Транзакция дерекқордан жойылды!');
+
+        await loadTransactions();
+
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+// Бет ашылған кезде
+async function init() {
+    try {
+        await loadCategories();
+        await loadTransactions();
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+if (token) init();
+</script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бюджеттер - Жеке қаржы жүйесі</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .logo-area {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: #1e3a8a;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 30px;
+        }
+
+        .budget-card,
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .budget-card h3 {
+            color: #1e3a8a;
+            font-size: 1.2rem;
+        }
+
+        .budget-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: #2563eb;
+        }
+
+        .form-section h2 {
+            color: #1e3a8a;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 12px 20px;
+        }
+
+        .btn-add {
+            background: #1e3a8a;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+            margin-left: 8px;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .actions {
+            margin-top: 20px;
+        }
+
+        #status {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 800px) {
+            nav {
+                padding: 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="/" class="logo-area">Жеке қаржы</a>
+
+    <div class="nav-links">
+        <a href="/">Басты бет</a>
+        <a href="/accounts">Шоттар</a>
+        <a href="/transactions">Транзакциялар</a>
+        <a href="/categories">Санаттар</a>
+        <a href="/budgets" class="active">Бюджеттер</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Айлық бюджетті жоспарлау мен лимиттер</h1>
+
+    <div id="budgetList">Жүктелуде...</div>
+
+    <div class="form-section">
+
+        <h2 id="formTitle">Жаңа бюджет қосу</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Санат</label>
+                <select id="category">
+                    <option value="">Санатты таңдаңыз</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Бюджет лимиті (₸)</label>
+                <input type="number" id="amount"
+                       min="0.01" step="0.01"
+                       placeholder="100000">
+            </div>
+
+            <div>
+                <label>Бюджет кезеңі</label>
+                <select id="period">
+                    <option value="monthly">Айлық</option>
+                    <option value="weekly">Апталық</option>
+                    <option value="yearly">Жылдық</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Басталу күні</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div>
+                <label>Аяқталу күні</label>
+                <input type="date" id="endDate">
+            </div>
+
+        </div>
+
+        <button class="btn-add" id="saveBtn"
+                onclick="saveBudget()">
+            Бюджет қосу
+        </button>
+
+        <button class="btn-cancel" onclick="resetForm()">
+            Тазарту
+        </button>
+
+        <p id="status"></p>
+
+    </div>
+</div>
+
+<script>
+
+const token = sessionStorage.getItem('token');
+
+let categories = [];
+let transactions = [];
+let currentUser = null;
+let editingId = null;
+
+if (!token) {
+    location.replace('/login');
+}
+
+// REST API сұраныстары
+async function api(url, method = 'GET', body) {
+
+    const options = {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        }
+    };
+
+    if (body !== undefined) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
+        location.replace('/login');
+        throw new Error('Қайта кіріңіз');
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Серверде қате орын алды');
+    }
+
+    return data;
+}
+
+// Хабарлама
+function showStatus(message, error = false) {
+
+    const status = document.getElementById('status');
+
+    status.textContent = message;
+
+    status.style.color = error
+        ? '#991b1b'
+        : '#166534';
+}
+
+// Ақшаны форматтау
+function money(value) {
+    return Number(value).toLocaleString('kk-KZ') + ' ₸';
+}
+
+// Күнді форматтау
+function dateOnly(value) {
+    return String(value || '').slice(0, 10);
+}
+
+// Санаттарды жүктеу
+async function loadCategories() {
+
+    categories = await api('/api/categories');
+
+    const select = document.getElementById('category');
+
+    select.replaceChildren();
+
+    select.add(new Option('Санатты таңдаңыз', ''));
+
+    categories
+        .filter(c => c.type === 'expense')
+        .forEach(c => {
+            select.add(new Option(c.name, c.id));
+        });
+}
+
+// Жұмсалған қаражатты есептеу
+function calculateSpent(budget) {
+
+    const start = dateOnly(budget.start_date);
+    const end = dateOnly(budget.end_date);
+
+    return transactions
+        .filter(t => {
+
+            const date = dateOnly(t.transaction_date);
+
+            return (
+                Number(t.category_id) ===
+                    Number(budget.category_id) &&
+
+                Number(t.user_id) ===
+                    Number(budget.user_id) &&
+
+                t.transaction_type === 'expense' &&
+
+                date >= start &&
+                date <= end
+            );
+        })
+        .reduce((sum, t) => {
+            return sum + Number(t.amount);
+        }, 0);
+}
+
+// Бюджеттерді жүктеу
+async function loadBudgets() {
+
+    transactions = await api('/api/transactions');
+
+    const budgets = await api('/api/budgets');
+
+    const list = document.getElementById('budgetList');
+
+    list.replaceChildren();
+
+    if (budgets.length === 0) {
+        list.textContent = 'Бюджеттер әлі қосылмаған';
+        return;
+    }
+
+    budgets.forEach(b => {
+
+        const category = categories.find(c =>
+            Number(c.id) === Number(b.category_id)
+        );
+
+        const limit = Number(b.amount);
+        const spent = calculateSpent(b);
+        const remaining = limit - spent;
+
+        const percent = limit > 0
+            ? Math.round(spent / limit * 100)
+            : 0;
+
+        const card = document.createElement('div');
+        card.className = 'budget-card';
+
+        const header = document.createElement('div');
+        header.className = 'budget-header';
+
+        const title = document.createElement('h3');
+
+        title.textContent = category
+            ? category.name + ' лимиті'
+            : 'Бюджет #' + b.id;
+
+        const percentage = document.createElement('strong');
+
+        percentage.textContent = percent + '% жұмсалды';
+
+        percentage.style.color = percent >= 100
+            ? '#dc2626'
+            : '#1e3a8a';
+
+        header.append(title, percentage);
+
+        const info = document.createElement('p');
+
+        info.textContent =
+            'Жұмсалды: ' + money(spent) +
+            ' / Лимит: ' + money(limit);
+
+        const balance = document.createElement('p');
+
+        balance.textContent = remaining >= 0
+            ? 'Қалған қаражат: ' + money(remaining)
+            : 'Лимиттен асты: ' + money(Math.abs(remaining));
+
+        balance.style.color = remaining < 0
+            ? '#dc2626'
+            : '#16a34a';
+
+        const dates = document.createElement('p');
+
+        dates.textContent =
+            'Кезең: ' + dateOnly(b.start_date) +
+            ' — ' + dateOnly(b.end_date);
+
+        const progress = document.createElement('div');
+        progress.className = 'progress-bar';
+
+        const fill = document.createElement('div');
+        fill.className = 'progress-fill';
+
+        fill.style.width =
+            Math.min(100, Math.max(0, percent)) + '%';
+
+        if (percent >= 100) {
+            fill.style.background = '#dc2626';
+        } else if (percent >= 80) {
+            fill.style.background = '#f59e0b';
+        } else {
+            fill.style.background = '#2563eb';
+        }
+
+        progress.appendChild(fill);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const edit = document.createElement('button');
+        edit.className = 'btn-edit';
+        edit.textContent = 'Өзгерту';
+        edit.onclick = () => editBudget(b);
+
+        const del = document.createElement('button');
+        del.className = 'btn-delete';
+        del.textContent = 'Жою';
+        del.onclick = () => deleteBudget(b.id);
+
+        actions.append(edit, del);
+
+        card.append(
+            header,
+            info,
+            balance,
+            dates,
+            progress,
+            actions
+        );
+
+        list.appendChild(card);
+    });
+}
+
+// Бюджет қосу және өзгерту
+async function saveBudget() {
+
+    const category_id = Number(
+        document.getElementById('category').value
+    );
+
+    const amount = Number(
+        document.getElementById('amount').value
+    );
+
+    const period =
+        document.getElementById('period').value;
+
+    const start_date =
+        document.getElementById('startDate').value;
+
+    const end_date =
+        document.getElementById('endDate').value;
+
+    if (
+        !category_id ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !start_date ||
+        !end_date
+    ) {
+        showStatus('Барлық өрістерді дұрыс толтырыңыз!', true);
+        return;
+    }
+
+    if (end_date < start_date) {
+        showStatus('Аяқталу күні дұрыс емес!', true);
+        return;
+    }
+
+    const body = {
+        category_id,
+        amount,
+        period,
+        start_date,
+        end_date
+    };
+
+    try {
+
+        if (editingId !== null) {
+
+            await api(
+                '/api/budgets/' + editingId,
+                'PUT',
+                body
+            );
+
+            showStatus('Бюджет сәтті өзгертілді!');
+
+        } else {
+
+            await api('/api/budgets', 'POST', body);
+
+            showStatus('Бюджет дерекқорға сақталды!');
+        }
+
+        resetForm();
+
+        await loadBudgets();
+
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+// Бюджетті өзгерту
+function editBudget(b) {
+
+    editingId = b.id;
+
+    document.getElementById('category').value =
+        b.category_id;
+
+    document.getElementById('amount').value =
+        b.amount;
+
+    document.getElementById('period').value =
+        b.period;
+
+    document.getElementById('startDate').value =
+        dateOnly(b.start_date);
+
+    document.getElementById('endDate').value =
+        dateOnly(b.end_date);
+
+    document.getElementById('formTitle').textContent =
+        'Бюджетті өзгерту';
+
+    document.getElementById('saveBtn').textContent =
+        'Сақтау';
+
+    document.querySelector('.form-section')
+        .scrollIntoView({ behavior: 'smooth' });
+}
+
+// Форманы тазарту
+function resetForm() {
+
+    editingId = null;
+
+    document.getElementById('category').value = '';
+    document.getElementById('amount').value = '';
+    document.getElementById('period').value = 'monthly';
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+
+    document.getElementById('formTitle').textContent =
+        'Жаңа бюджет қосу';
+
+    document.getElementById('saveBtn').textContent =
+        'Бюджет қосу';
+}
+
+// Бюджетті жою
+async function deleteBudget(id) {
+
+    if (!confirm('Бюджетті жоюға сенімдісіз бе?')) {
+        return;
+    }
+
+    try {
+
+        await api('/api/budgets/' + id, 'DELETE');
+
+        if (editingId === id) {
+            resetForm();
+        }
+
+        showStatus('Бюджет дерекқордан жойылды!');
+
+        await loadBudgets();
+
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+// Бетті іске қосу
+async function init() {
+
+    try {
+
+        currentUser = await api('/api/me');
+
+        await loadCategories();
+
+        await loadBudgets();
+
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+if (token) {
+    init();
+}
+
+</script>
+
+</body>
+</html>

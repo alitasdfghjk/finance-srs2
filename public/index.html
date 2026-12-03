@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бақылау тақтасы - Жеке қаржы</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e3a8a;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: #1e3a8a;
+            border-radius: 50%;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #1e3a8a;
+        }
+
+        .btn-primary {
+            background: #1e3a8a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-banner h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .welcome-banner p {
+            color: #bfdbfe;
+            margin-bottom: 15px;
+        }
+
+        .role {
+            display: inline-block;
+            padding: 7px 15px;
+            background: #ffffff25;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card, .section-box {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px #00000008;
+            border: 1px solid #f1f5f9;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .amount {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .income {
+            color: #166534;
+        }
+
+        .expense {
+            color: #991b1b;
+        }
+
+        .section-box {
+            margin-bottom: 25px;
+        }
+
+        .section-box h2 {
+            font-size: 21px;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: #f1f5f9;
+            color: #1e3a8a;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: #dbeafe;
+        }
+
+        .exchange-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .exchange-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .exchange-card h3 {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .exchange-card p {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 15px;
+        }
+
+        .security-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .security-item {
+            background: #eff6ff;
+            color: #1e3a8a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 768px) {
+            .stats-grid,
+            .exchange-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 20px;
+            }
+
+            .welcome-banner {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo-area">
+        <span class="logo-icon"></span>
+        Жеке қаржы
+    </div>
+
+    <div class="nav-links">
+        <a href="/" class="active">Басты бет</a>
+        <a href="/accounts">Шоттар</a>
+        <a href="/transactions">Транзакциялар</a>
+        <a href="/categories">Санаттар</a>
+        <a href="/budgets">Бюджеттер</a>
+        <a href="/admin.html" id="adminLink" class="hidden">
+            Admin панелі
+        </a>
+        <a href="/api-docs" target="_blank" rel="noopener">
+            Swagger API
+        </a>
+    </div>
+
+    <button class="btn-primary" onclick="logout()">
+        Шығу
+    </button>
+</nav>
+
+<div class="container">
+
+    <div id="errorBox" class="error hidden"></div>
+
+    <div class="welcome-banner">
+        <h1 id="welcome">Жүктелуде...</h1>
+
+        <p>
+            Жеке қаржыңызды қауіпсіз басқарыңыз.
+        </p>
+
+        <span class="role" id="role">
+            Рөл анықталуда...
+        </span>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Жалпы KZT баланс</h3>
+            <div class="amount" id="balance">—</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Ағымдағы айлық кіріс</h3>
+            <div class="amount income" id="income">—</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Ағымдағы айлық шығыс</h3>
+            <div class="amount expense" id="expense">—</div>
+        </div>
+
+    </div>
+
+    <div class="section-box">
+        <h2>Жылдам әрекеттер панелі</h2>
+
+        <div class="quick-actions">
+            <a href="/transactions" class="action-btn">
+                Жаңа транзакция қосу
+            </a>
+
+            <a href="/accounts" class="action-btn">
+                Шот қосу
+            </a>
+
+            <a href="/budgets" class="action-btn">
+                Бюджетті тексеру
+            </a>
+
+            <button class="action-btn" onclick="loadDashboard()">
+                Жаңарту
+            </button>
+        </div>
+    </div>
+
+    <div class="section-box">
+
+        <h2>Валюта бағамдары</h2>
+
+        <div class="exchange-grid">
+
+            <div class="exchange-card">
+                <h3>USD / KZT</h3>
+                <p id="usd">Жүктелуде...</p>
+            </div>
+
+            <div class="exchange-card">
+                <h3>EUR / KZT</h3>
+                <p id="eur">Жүктелуде...</p>
+            </div>
+
+            <div class="exchange-card">
+                <h3>RUB / KZT</h3>
+                <p id="rub">Жүктелуде...</p>
+            </div>
+
+        </div>
+
+        <p class="status" id="exchangeStatus">
+            Сыртқы Exchange Rate API сервисі
+        </p>
+
+        <button class="action-btn"
+                style="margin-top:15px"
+                onclick="loadExchange()">
+            Бағамдарды жаңарту
+        </button>
+
+    </div>
+
+    <div class="section-box">
+
+        <h2>Жүйе қауіпсіздігі</h2>
+
+        <div class="security-info">
+
+            <div class="security-item">
+                JWT Authentication
+            </div>
+
+            <div class="security-item">
+                bcrypt Password Hashing
+            </div>
+
+            <div class="security-item">
+                Role Based Access Control
+            </div>
+
+            <div class="security-item">
+                PostgreSQL / Neon
+            </div>
+
+            <div class="security-item">
+                REST API
+            </div>
+
+        </div>
+
+        <p class="status" id="serverStatus">
+            Сервер тексерілуде...
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const token = sessionStorage.getItem('token');
+
+if (!token) {
+    window.location.replace('/login');
+}
+
+function logout() {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    window.location.replace('/login');
+}
+
+function showError(message) {
+    const box = document.getElementById('errorBox');
+    box.textContent = message;
+    box.classList.remove('hidden');
+}
+
+async function api(url) {
+
+    const response = await fetch(url, {
+        headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    if (response.status === 401) {
+        logout();
+        throw new Error('Авторизация қажет');
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || 'API қатесі');
+    }
+
+    return data;
+}
+
+function money(value) {
+
+    return Number(value).toLocaleString('kk-KZ', {
+        maximumFractionDigits: 2
+    }) + ' ₸';
+
+}
+
+async function loadDashboard() {
+
+    try {
+
+        document.getElementById('errorBox')
+            .classList.add('hidden');
+
+        const user = await api('/api/me');
+
+        document.getElementById('welcome').textContent =
+            'Қош келдіңіз, ' + user.username + '!';
+
+        document.getElementById('role').textContent =
+            user.role === 'admin'
+                ? 'Рөл: Әкімші (ADMIN)'
+                : 'Рөл: Пайдаланушы (USER)';
+
+        document.getElementById('adminLink')
+            .classList.toggle('hidden', user.role !== 'admin');
+
+        const [allAccounts, allTransactions] =
+            await Promise.all([
+                api('/api/accounts'),
+                api('/api/transactions')
+            ]);
+
+        // Әкімші кірсе де, басты бетте
+        // тек өзінің қаржысы көрсетіледі.
+
+        const accounts = allAccounts.filter(
+            a => Number(a.user_id) === Number(user.id)
+        );
+
+        const transactions = allTransactions.filter(
+            t => Number(t.user_id) === Number(user.id)
+        );
+
+        let balance = 0;
+        let income = 0;
+        let expense = 0;
+
+        // Әртүрлі валюталарды араластырмаймыз.
+        accounts.forEach(account => {
+
+            if (String(account.currency).toUpperCase() === 'KZT') {
+                balance += Number(account.balance || 0);
+            }
+
+        });
+
+        const now = new Date();
+
+        const currentMonth =
+            now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0');
+
+        transactions.forEach(transaction => {
+
+            const date = String(
+                transaction.transaction_date || ''
+            );
+
+            if (!date.startsWith(currentMonth)) return;
+
+            const amount = Math.abs(
+                Number(transaction.amount || 0)
+            );
+
+            const type = String(
+                transaction.transaction_type || ''
+            ).toLowerCase();
+
+            if (type === 'income' || type === 'кіріс') {
+                income += amount;
+            }
+
+            if (type === 'expense' || type === 'шығыс') {
+                expense += amount;
+            }
+
+        });
+
+        document.getElementById('balance').textContent =
+            money(balance);
+
+        document.getElementById('income').textContent =
+            '+ ' + money(income);
+
+        document.getElementById('expense').textContent =
+            '- ' + money(expense);
+
+    } catch (error) {
+
+        showError(error.message);
+
+    }
+
+}
+
+async function loadExchange() {
+
+    const currencies = ['USD', 'EUR', 'RUB'];
+
+    const results = await Promise.allSettled(
+        currencies.map(async currency => {
+
+            const element = document.getElementById(
+                currency.toLowerCase()
+            );
+
+            element.textContent = 'Жүктелуде...';
+
+            try {
+
+                const data = await api(
+                    '/api/exchange?base=' +
+                    currency +
+                    '&target=KZT'
+                );
+
+                element.textContent = money(data.rate);
+
+                return data.updated;
+
+            } catch (error) {
+
+                element.textContent = 'Қолжетімсіз';
+
+                throw error;
+
+            }
+
+        })
+    );
+
+    const successful = results.filter(
+        result => result.status === 'fulfilled'
+    );
+
+    document.getElementById('exchangeStatus').textContent =
+        successful.length === 3
+            ? 'Бағамдар API арқылы алынды. Дерек жаңартылған уақыт: ' +
+              (successful[0].value || 'белгісіз')
+            : 'Кейбір валюта бағамдарын алу мүмкін болмады.';
+
+}
+
+async function checkServer() {
+
+    const status = document.getElementById('serverStatus');
+
+    try {
+
+        const response = await fetch('/health');
+
+        if (!response.ok) throw new Error();
+
+        const data = await response.json();
+
+        if (data.status !== 'ok') throw new Error();
+
+        status.textContent =
+            '● Сервер және PostgreSQL дерекқоры жұмыс істеп тұр';
+
+        status.style.color = '#166534';
+
+    } catch {
+
+        status.textContent =
+            '● Сервер немесе дерекқор қолжетімсіз';
+
+        status.style.color = '#991b1b';
+
+    }
+
+}
+
+if (token) {
+    loadDashboard();
+    loadExchange();
+    checkServer();
+}
+
+</script>
+
+</body>
+</html>

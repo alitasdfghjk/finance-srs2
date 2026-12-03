@@ -1,0 +1,34 @@
+require('dotenv').config();
+const express=require('express'), bcrypt=require('bcryptjs'), jwt=require('jsonwebtoken'), pool=require('./config/db'), fs=require('fs'), path=require('path'), swagger=require('swagger-ui-express');
+const {rateLimit}=require('express-rate-limit');
+const app=express(); const secret=process.env.JWT_SECRET;
+if(!secret || secret.length<32) throw Error('JWT_SECRET must contain at least 32 characters');
+app.use(express.json({limit:'32kb'}));
+const fail=(res,status,error)=>res.status(status).json({error});
+const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
+const safe='id,username,email,first_name,last_name,phone,role';
+const auth=wrap(async(req,res,next)=>{let claims;try{claims=jwt.verify((req.headers.authorization||'').replace(/^Bearer /,''),secret,{algorithms:['HS256']});}catch{return fail(res,401,'Invalid or missing token');} const r=await pool.query('SELECT '+safe+' FROM users WHERE id=$1',[claims.sub]); if(!r.rowCount)return fail(res,401,'Unknown user');req.user=r.rows[0];next();});
+const admin=(req,res,next)=>req.user.role==='admin'?next():fail(res,403,'Admin only');
+app.use('/auth',rateLimit({windowMs:60000,limit:30}));
+app.post('/auth/register',wrap(async(req,res)=>{const {username,email,password}=req.body;if(typeof username!=='string'||!username.trim()||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||password.length<8||Buffer.byteLength(password)>72)return fail(res,400,'Invalid registration data');const r=await pool.query('INSERT INTO users(username,email,password,role) VALUES($1,$2,$3,\'user\') RETURNING '+safe,[username,email.toLowerCase(),await bcrypt.hash(password,12)]);res.status(201).json(r.rows[0]);}));
+app.post('/auth/login',wrap(async(req,res)=>{const {email,password}=req.body;if(typeof email!=='string'||typeof password!=='string')return fail(res,400,'Email and password required');const r=await pool.query('SELECT * FROM users WHERE email=$1',[email.toLowerCase()]);const u=r.rows[0];if(!u||!/^\$2[aby]\$/.test(u.password)||!await bcrypt.compare(password,u.password))return fail(res,401,'Invalid credentials');res.json({token:jwt.sign({sub:String(u.id)},secret,{algorithm:'HS256',expiresIn:'1h'}),user:{id:u.id,username:u.username,role:u.role}});}));
+app.get('/api/me',auth,(req,res)=>res.json(req.user));
+const resources={accounts:['name','type','balance','currency'],transactions:['category_id','amount','transaction_type','description','transaction_date'],budgets:['category_id','amount','period','start_date','end_date'],categories:['name','type','icon'],users:['username','email','first_name','last_name','phone']};
+for(const [table,fields] of Object.entries(resources)){
+ const owned=!['users','categories'].includes(table), base='/api/'+table, cols=table==='users'?safe:'*';
+ const scope=(req)=>req.user.role==='admin'||table==='categories'?['TRUE',[]]:[`${owned?'user_id':'id'}=$1`,[req.user.id]];
+ app.get(base,auth,wrap(async(req,res)=>{const [where,args]=scope(req);res.json((await pool.query(`SELECT ${cols} FROM ${table} WHERE ${where} ORDER BY id`,args)).rows);}));
+ const access=wrap(async(req,res,next)=>{if(!/^\d+$/.test(req.params.id))return fail(res,400,'Invalid id');const r=await pool.query(`SELECT ${cols} FROM ${table} WHERE id=$1`,[req.params.id]);if(!r.rowCount)return fail(res,404,'Not found');const row=r.rows[0];if(req.user.role!=='admin'&&table!=='categories'&&Number(owned?row.user_id:row.id)!==Number(req.user.id))return fail(res,403,'Forbidden');req.resource=row;next();});
+ app.get(base+'/:id',auth,access,(req,res)=>res.json(req.resource));
+ if(table!=='users')app.post(base,auth,...(owned?[]:[admin]),wrap(async(req,res)=>{const keys=fields.filter(k=>req.body[k]!==undefined),values=keys.map(k=>req.body[k]);if(owned){if(req.user.role!=='admin'&&req.body.user_id!==undefined&&Number(req.body.user_id)!==Number(req.user.id))return fail(res,403,'Forbidden owner');keys.push('user_id');values.push(req.user.role==='admin'?(req.body.user_id??req.user.id):req.user.id);}if(!keys.length)return fail(res,400,'Empty body');const r=await pool.query(`INSERT INTO ${table} (${keys.join(',')}) VALUES (${values.map((_,i)=>'$'+(i+1)).join(',')}) RETURNING ${cols}`,values);res.status(201).json(r.rows[0]);}));
+ app.put(base+'/:id',auth,...(table==='categories'?[admin]:[]),access,wrap(async(req,res)=>{const keys=fields.filter(k=>req.body[k]!==undefined);if(!keys.length)return fail(res,400,'Empty body');const values=keys.map(k=>req.body[k]);values.push(req.params.id);const r=await pool.query(`UPDATE ${table} SET ${keys.map((k,i)=>k+'=$'+(i+1)).join(',')} WHERE id=$${values.length} RETURNING ${cols}`,values);res.json(r.rows[0]);}));
+ app.delete(base+'/:id',auth,...(['categories','users'].includes(table)?[admin]:[]),access,wrap(async(req,res)=>{await pool.query(`DELETE FROM ${table} WHERE id=$1`,[req.params.id]);res.json({message:'Deleted'});}));
+}
+app.get('/api/exchange',auth,wrap(async(req,res)=>{const base=String(req.query.base||'USD').toUpperCase(),target=String(req.query.target||'KZT').toUpperCase();if(!/^[A-Z]{3}$/.test(base)||!/^[A-Z]{3}$/.test(target))return fail(res,400,'Invalid currency');try{const r=await fetch('https://open.er-api.com/v6/latest/'+base,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Upstream');const data=await r.json();if(data.result!=='success'||typeof data.rates?.[target]!=='number')throw Error('Rate unavailable');res.json({base,target,rate:data.rates[target],updated:data.time_last_update_utc});}catch{return fail(res,502,'External service unavailable');}}));
+app.get('/health',wrap(async(req,res)=>{await pool.query('SELECT 1');res.json({status:'ok'});}));
+app.use('/api-docs',swagger.serve,swagger.setup(require('./openapi.json')));
+app.use(express.static(path.join(__dirname,'public')));
+for(const page of ['login','accounts','transactions','categories','budgets'])app.get('/'+page,(req,res)=>res.sendFile(path.join(__dirname,'public',page+'.html')));
+app.use((req,res)=>fail(res,404,'Not found'));
+app.use((err,req,res,next)=>{console.error(err.message);if(err.code==='23505')return fail(res,409,'Duplicate data');if(err.status===400||['23502','23503','23514','22P02','22007','22008'].includes(err.code))return fail(res,400,'Invalid data');fail(res,500,'Internal server error');});
+(async()=>{await pool.query(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));if(process.env.ADMIN_EMAIL&&process.env.ADMIN_PASSWORD){if(process.env.ADMIN_PASSWORD.length<12)throw Error('Admin password too short');await pool.query("INSERT INTO users(username,email,password,role) VALUES($1,$2,$3,'admin') ON CONFLICT(email) DO NOTHING",['finance_admin',process.env.ADMIN_EMAIL.toLowerCase(),await bcrypt.hash(process.env.ADMIN_PASSWORD,12)]);}app.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Finance API started'));})().catch(e=>{console.error(e.message);process.exit(1);});

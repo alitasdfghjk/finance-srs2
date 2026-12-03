@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Санаттар - Жеке қаржы жүйесі</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .logo-area {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: #1e3a8a;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 30px;
+        }
+
+        .cat-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .cat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cat-card h3 {
+            font-size: 1.15rem;
+            color: #1e3a8a;
+            margin-bottom: 4px;
+        }
+
+        .cat-card p {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .type-tag {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .income {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .expense {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .form-section h2 {
+            font-size: 1.3rem;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 150px;
+            gap: 15px;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            min-width: 0;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 700;
+            border: none;
+        }
+
+        .btn-add {
+            background: #1e3a8a;
+            color: white;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1e3a8a;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-left: 5px;
+        }
+
+        .actions {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #status {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        #roleInfo {
+            margin-bottom: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 800px) {
+            nav {
+                padding: 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/" class="logo-area">Жеке қаржы</a>
+
+        <div class="nav-links">
+            <a href="/">Басты бет</a>
+            <a href="/accounts">Шоттар</a>
+            <a href="/transactions">Транзакциялар</a>
+            <a href="/categories" class="active">Санаттар</a>
+            <a href="/budgets">Бюджеттер</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1>Қаржы санаттары тізімі</h1>
+
+        <p id="roleInfo">Жүктелуде...</p>
+
+        <div class="cat-grid" id="catGrid"></div>
+
+        <div class="form-section" id="adminForm" hidden>
+
+            <h2 id="formTitle">Жаңа санат қосу</h2>
+
+            <div class="form-row">
+
+                <input type="text" id="catName"
+                       placeholder="Санат атауы">
+
+                <select id="catType">
+                    <option value="expense">Шығыс</option>
+                    <option value="income">Кіріс</option>
+                </select>
+
+                <button class="btn-add"
+                        id="saveBtn"
+                        onclick="addCategory()">
+                    Қосу
+                </button>
+
+            </div>
+
+        </div>
+
+        <p id="status"></p>
+
+    </div>
+
+<script>
+
+    const token = sessionStorage.getItem('token');
+
+    let currentUser = null;
+    let editingId = null;
+
+    if (!token) {
+        location.replace('/login');
+    }
+
+    // REST API сұраныстары
+
+    async function api(url, method = 'GET', body) {
+
+        const options = {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            }
+        };
+
+        if (body !== undefined) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        if (response.status === 401) {
+            sessionStorage.removeItem('token');
+            location.replace('/login');
+            throw new Error('Қайта кіріңіз');
+        }
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Қате орын алды');
+        }
+
+        return data;
+    }
+
+    // Хабарлама шығару
+
+    function showStatus(message, error = false) {
+
+        const status = document.getElementById('status');
+
+        status.textContent = message;
+
+        status.style.color = error
+            ? '#991b1b'
+            : '#166534';
+    }
+
+    // Пайдаланушы рөлін анықтау
+
+    async function loadUser() {
+
+        currentUser = await api('/api/me');
+
+        const isAdmin = currentUser.role === 'admin';
+
+        document.getElementById('adminForm').hidden =
+            !isAdmin;
+
+        document.getElementById('roleInfo').textContent =
+            isAdmin
+                ? 'Рөліңіз: Администратор. Санаттарды басқара аласыз.'
+                : 'Рөліңіз: Пайдаланушы. Санаттарды тек көре аласыз.';
+    }
+
+    // Санаттарды дерекқордан шығару
+
+    async function loadCategories() {
+
+        const categories = await api('/api/categories');
+
+        const grid = document.getElementById('catGrid');
+
+        grid.replaceChildren();
+
+        if (categories.length === 0) {
+            grid.textContent = 'Санаттар әлі қосылмаған';
+            return;
+        }
+
+        categories.forEach(cat => {
+
+            const card = document.createElement('div');
+            card.className = 'cat-card';
+
+            const info = document.createElement('div');
+
+            const title = document.createElement('h3');
+            title.textContent = cat.name;
+
+            const description = document.createElement('p');
+            description.textContent = 'Санат ID: ' + cat.id;
+
+            info.append(title, description);
+
+            const tag = document.createElement('span');
+
+            const isIncome = cat.type === 'income';
+
+            tag.className = 'type-tag ' +
+                (isIncome ? 'income' : 'expense');
+
+            tag.textContent = isIncome ? 'Кіріс' : 'Шығыс';
+
+            card.append(info, tag);
+
+            // Батырмалар тек админге көрінеді
+
+            if (currentUser.role === 'admin') {
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const edit = document.createElement('button');
+                edit.className = 'btn-edit';
+                edit.textContent = 'Өзгерту';
+
+                edit.onclick = () => editCategory(cat);
+
+                const del = document.createElement('button');
+                del.className = 'btn-delete';
+                del.textContent = 'Жою';
+
+                del.onclick = () => deleteCategory(cat.id);
+
+                actions.append(edit, del);
+                card.appendChild(actions);
+            }
+
+            grid.appendChild(card);
+        });
+    }
+
+    // Санат қосу немесе өзгерту
+
+    async function addCategory() {
+
+        if (currentUser?.role !== 'admin') {
+            showStatus('Тек администраторға рұқсат!', true);
+            return;
+        }
+
+        const name =
+            document.getElementById('catName').value.trim();
+
+        const type =
+            document.getElementById('catType').value;
+
+        if (!name) {
+            showStatus('Санат атауын енгізіңіз!', true);
+            return;
+        }
+
+        try {
+
+            if (editingId !== null) {
+
+                await api(
+                    '/api/categories/' + editingId,
+                    'PUT',
+                    { name, type }
+                );
+
+                showStatus('Санат сәтті өзгертілді!');
+
+            } else {
+
+                await api('/api/categories', 'POST', {
+                    name,
+                    type,
+                    icon: type === 'income' ? '💰' : '💳'
+                });
+
+                showStatus('Санат дерекқорға сақталды!');
+            }
+
+            resetForm();
+
+            await loadCategories();
+
+        } catch (error) {
+            showStatus(error.message, true);
+        }
+    }
+
+    // Санатты өзгерту
+
+    function editCategory(cat) {
+
+        editingId = cat.id;
+
+        document.getElementById('catName').value = cat.name;
+
+        document.getElementById('catType').value = cat.type;
+
+        document.getElementById('formTitle').textContent =
+            'Санатты өзгерту';
+
+        document.getElementById('saveBtn').textContent =
+            'Сақтау';
+    }
+
+    // Форманы тазарту
+
+    function resetForm() {
+
+        editingId = null;
+
+        document.getElementById('catName').value = '';
+
+        document.getElementById('catType').value = 'expense';
+
+        document.getElementById('formTitle').textContent =
+            'Жаңа санат қосу';
+
+        document.getElementById('saveBtn').textContent =
+            'Қосу';
+    }
+
+    // Санатты жою
+
+    async function deleteCategory(id) {
+
+        if (!confirm('Санатты жоюға сенімдісіз бе?')) {
+            return;
+        }
+
+        try {
+
+            await api('/api/categories/' + id, 'DELETE');
+
+            if (editingId === id) {
+                resetForm();
+            }
+
+            showStatus('Санат дерекқордан жойылды!');
+
+            await loadCategories();
+
+        } catch (error) {
+            showStatus(error.message, true);
+        }
+    }
+
+    // Бетті іске қосу
+
+    async function init() {
+
+        try {
+
+            await loadUser();
+            await loadCategories();
+
+        } catch (error) {
+            showStatus(error.message, true);
+        }
+    }
+
+    if (token) {
+        init();
+    }
+
+</script>
+
+</body>
+</html>

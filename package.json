@@ -1,0 +1,23 @@
+{
+  "name": "finance-app",
+  "version": "1.0.0",
+  "description": "\u0416\u0435\u043a\u0435 \u049b\u0430\u0440\u0436\u044b\u043d\u044b \u0431\u0430\u0441\u049b\u0430\u0440\u0443 \u0436\u04af\u0439\u0435\u0441\u0456",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.3",
+    "xml2js": "^0.6.2",
+    "bcryptjs": "^3.0.2",
+    "jsonwebtoken": "^9.0.2",
+    "swagger-ui-express": "^5.0.1",
+    "express-rate-limit": "^7.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

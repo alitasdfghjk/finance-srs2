@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация - Жеке қаржы</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 30px #0000000d;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            text-align: center;
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            width: 50%;
+            border: none;
+            padding: 12px;
+            background: transparent;
+            color: #64748b;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 9px;
+        }
+
+        .tab.active {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-submit:hover {
+            background: #2563eb;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .security {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.8;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-card">
+
+    <h1>Жеке қаржы жүйесі</h1>
+
+    <p class="subtitle">
+        Қаржыңызды қауіпсіз басқарыңыз
+    </p>
+
+    <div class="tabs">
+        <button class="tab active" id="loginTab">
+            Кіру
+        </button>
+
+        <button class="tab" id="registerTab">
+            Тіркелу
+        </button>
+    </div>
+
+    <form id="authForm">
+
+        <div class="form-group hidden" id="usernameGroup">
+            <label for="username">Пайдаланушы аты</label>
+            <input id="username" type="text"
+                   placeholder="Атыңызды енгізіңіз">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Электронды пошта</label>
+            <input id="email" type="email"
+                   placeholder="example@mail.kz" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Құпиясөз</label>
+            <input id="password" type="password"
+                   placeholder="Құпиясөзіңіз" required>
+
+            <p class="hint hidden" id="passwordHint">
+                Кемінде 8 таңба болуы керек.
+            </p>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+            Жүйеге кіру
+        </button>
+
+    </form>
+
+    <div id="status" class="hidden"></div>
+
+    <div class="security">
+        JWT Authentication · bcrypt · PostgreSQL
+        <br>
+        Қауіпсіз REST API жүйесі
+    </div>
+
+</div>
+
+<script>
+
+    let isRegister = false;
+
+    const form = document.getElementById('authForm');
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('status');
+    const username = document.getElementById('username');
+
+    function showStatus(message, type) {
+        statusBox.textContent = message;
+        statusBox.className = type;
+    }
+
+    function changeMode(register) {
+
+        isRegister = register;
+
+        loginTab.classList.toggle('active', !register);
+        registerTab.classList.toggle('active', register);
+
+        document.getElementById('usernameGroup')
+            .classList.toggle('hidden', !register);
+
+        document.getElementById('passwordHint')
+            .classList.toggle('hidden', !register);
+
+        username.required = register;
+
+        submitBtn.textContent = register
+            ? 'Тіркелу'
+            : 'Жүйеге кіру';
+
+        statusBox.className = 'hidden';
+    }
+
+    loginTab.onclick = () => changeMode(false);
+
+    registerTab.onclick = () => changeMode(true);
+
+    form.addEventListener('submit', async function(e) {
+
+        e.preventDefault();
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (isRegister && password.length < 8) {
+            showStatus(
+                'Құпиясөз кемінде 8 таңбадан тұруы керек!',
+                'error'
+            );
+            return;
+        }
+
+        const body = { email, password };
+
+        if (isRegister) {
+
+            body.username = username.value.trim();
+
+            if (!body.username) {
+                showStatus('Пайдаланушы атын енгізіңіз!', 'error');
+                return;
+            }
+        }
+
+        submitBtn.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                isRegister ? '/auth/register' : '/auth/login',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                const errors = {
+                    400: 'Енгізілген мәліметтерді тексеріңіз!',
+                    401: 'Email немесе құпиясөз қате!',
+                    409: 'Бұл пайдаланушы бұрын тіркелген!',
+                    429: 'Сұраныс тым көп. Біраз күтіңіз.'
+                };
+
+                throw new Error(
+                    errors[response.status] ||
+                    data.error ||
+                    'Сервер қатесі'
+                );
+            }
+
+            if (isRegister) {
+
+                changeMode(false);
+
+                showStatus(
+                    'Тіркелу сәтті аяқталды! Енді жүйеге кіріңіз.',
+                    'success'
+                );
+
+                return;
+            }
+
+            sessionStorage.setItem('token', data.token);
+
+            sessionStorage.setItem(
+                'user',
+                JSON.stringify(data.user)
+            );
+
+            showStatus(
+                'Жүйеге сәтті кірдіңіз! Рөліңіз: ' +
+                data.user.role,
+                'success'
+            );
+
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 800);
+
+        } catch (error) {
+
+            showStatus(error.message, 'error');
+
+        } finally {
+
+            submitBtn.disabled = false;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
